@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, currentDeviceId } from "../api";
 
 export default function Receipts() {
-  const [did, setDid] = useState(1);
+  const [did, setDid] = useState(currentDeviceId());
   const [list, setList] = useState([]);
   const load = async () => setList((await api.receipts(did)).列表 || []);
   useEffect(() => { load().catch(console.error); }, [did]);
@@ -16,11 +16,11 @@ export default function Receipts() {
       </div>
       <div className="panel">
         <table>
-          <thead><tr><th>ID</th><th>投递ID</th><th>码</th><th>明细</th><th>时间</th></tr></thead>
+          <thead><tr><th>ID</th><th>投递ID</th><th>主题</th><th>码</th><th>明细</th><th>时间</th></tr></thead>
           <tbody>
             {list.map((r) => (
-              <tr key={r.id}>
-                <td>{r.id}</td><td>{r.delivery_id}</td><td>{r.code}</td>
+              <tr key={r.id} data-topic={r.topic || ""}>
+                <td>{r.id}</td><td>{r.delivery_id}</td><td>{r.topic || "-"}</td><td>{r.code}</td>
                 <td>{r.detail}</td><td>{r.at}</td>
               </tr>
             ))}

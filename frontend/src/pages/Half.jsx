@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, currentDeviceId } from "../api";
 import { formatResult } from "../format";
 
 export default function Half() {
-  const [did, setDid] = useState(1);
+  const [did, setDid] = useState(currentDeviceId());
   const [list, setList] = useState([]);
   const [sid, setSid] = useState(1);
   const [hid, setHid] = useState(1);

@@ -23,7 +23,7 @@ def seed_if_empty() -> None:
             ],
         )
         conn.execute(
-            "INSERT INTO policy(id, ttl_sec, auto_fire, void_on_reconnect, freeze) VALUES (1, 300, '是', '否', '否')"
+            "INSERT INTO policy(id, ttl_sec, auto_fire, void_on_reconnect, freeze, reattach_mode) VALUES (1, 300, '是', '否', '否', '取代')"
         )
         conn.execute(
             "INSERT INTO sessions(id, device_id, client_id, state, attached_will_id, opened_at) VALUES (1, 1, 'cli-jia-01', '在线', NULL, ?)",
@@ -34,10 +34,28 @@ def seed_if_empty() -> None:
             (t,),
         )
         conn.execute(
+            "INSERT INTO sessions(id, device_id, client_id, state, attached_will_id, opened_at) VALUES (3, 1, 'sess-rebind', '在线', NULL, ?)",
+            (t,),
+        )
+        conn.execute(
+            "INSERT INTO sessions(id, device_id, client_id, state, attached_will_id, opened_at) VALUES (4, 2, 'other-sess', '在线', NULL, ?)",
+            (t,),
+        )
+        conn.execute(
             "INSERT INTO wills(id, device_id, session_id, topic, payload, qos, retain, state, at) VALUES (1, 1, 1, 'edge/jia/lwt', 'offline-jia', 1, '否', '已附着', ?)",
             (t,),
         )
         conn.execute("UPDATE sessions SET attached_will_id=1 WHERE id=1")
+        conn.execute(
+            "INSERT INTO wills(id, device_id, session_id, topic, payload, qos, retain, state, at) VALUES (2, 1, 3, 'old/topic', '旧附着正文：甲会话离线后要投出的第一段遗言。', 1, '否', '已附着', ?)",
+            (t,),
+        )
+        conn.execute("UPDATE sessions SET attached_will_id=2 WHERE id=3")
+        conn.execute(
+            "INSERT INTO wills(id, device_id, session_id, topic, payload, qos, retain, state, at) VALUES (3, 2, 4, 'old/topic', '旁证正文：乙端 other-sess 仍钉旧主题。', 1, '否', '已附着', ?)",
+            (t,),
+        )
+        conn.execute("UPDATE sessions SET attached_will_id=3 WHERE id=4")
         conn.execute(
             "INSERT INTO verify_proj(id, device_id, kind, projection, at) VALUES (1, 1, '会话册', '甲在线且遗言已附着', ?)",
             (t,),

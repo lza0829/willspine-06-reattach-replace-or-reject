@@ -78,7 +78,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
           ttl_sec INTEGER NOT NULL,
           auto_fire TEXT NOT NULL DEFAULT '是',
           void_on_reconnect TEXT NOT NULL DEFAULT '否',
-          freeze TEXT NOT NULL DEFAULT '否'
+          freeze TEXT NOT NULL DEFAULT '否',
+          reattach_mode TEXT NOT NULL DEFAULT '取代'
         );
         CREATE TABLE IF NOT EXISTS inflight (
           id INTEGER PRIMARY KEY,
@@ -103,5 +104,21 @@ def init_schema(conn: sqlite3.Connection) -> None:
           projection TEXT NOT NULL,
           at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS reattach_log (
+          id INTEGER PRIMARY KEY,
+          device_id INTEGER NOT NULL,
+          session_id INTEGER NOT NULL,
+          mode TEXT NOT NULL,
+          verdict TEXT NOT NULL,
+          old_topic TEXT NOT NULL DEFAULT '',
+          new_topic TEXT NOT NULL DEFAULT '',
+          at TEXT NOT NULL
+        );
         """
     )
+    # 老库迁移：二次附着口径
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(policy)").fetchall()]
+    if "reattach_mode" not in cols:
+        conn.execute(
+            "ALTER TABLE policy ADD COLUMN reattach_mode TEXT NOT NULL DEFAULT '取代'"
+        )

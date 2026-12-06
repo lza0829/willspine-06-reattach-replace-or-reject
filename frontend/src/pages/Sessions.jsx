@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, currentDeviceId } from "../api";
 import { formatResult } from "../format";
 
 export default function Sessions() {
   const [ov, setOv] = useState(null);
   const [list, setList] = useState([]);
-  const [did, setDid] = useState(1);
+  const [did, setDid] = useState(currentDeviceId());
   const [cid, setCid] = useState("cli-new-01");
   const [msg, setMsg] = useState("");
   const load = async () => {

@@ -22,6 +22,8 @@ class AttachIn(BaseModel):
 class OfflineIn(BaseModel):
     会话ID: int
     异常: bool = True
+    主题: str | None = None
+    主题筛选: str | None = None
 
 
 class FlushIn(BaseModel):
@@ -43,6 +45,8 @@ class PolicyIn(BaseModel):
     自动投递: str | None = None
     重连作废: str | None = None
     冻结: str | None = None
+    二次附着口径: str | None = None
+    reattach_mode: str | None = None
 
 
 class HalfStartIn(BaseModel):
@@ -82,8 +86,13 @@ def open_session(body: OpenSessionIn):
 
 
 @router.get("/遗言格")
-def wills(端ID: int | None = None):
-    return {"列表": S.list_wills(端ID)}
+def wills(端ID: int | None = None, 检索: str | None = None):
+    return {"列表": S.list_wills(端ID, 检索)}
+
+
+@router.get("/遗言格/当前")
+def will_current(会话ID: int):
+    return S.session_wills(会话ID)
 
 
 @router.post("/附着条")
@@ -91,14 +100,19 @@ def attach(body: AttachIn):
     return S.attach_will(body.会话ID, body.主题, body.载荷, body.QoS, body.保留)
 
 
+@router.get("/附着条/预检")
+def attach_precheck(会话ID: int):
+    return S.precheck_attach(会话ID)
+
+
 @router.post("/离线槌")
 def offline(body: OfflineIn):
-    return S.mark_offline(body.会话ID, body.异常)
+    return S.mark_offline(body.会话ID, body.异常, body.主题 or body.主题筛选)
 
 
 @router.get("/投递廊")
-def deliveries(端ID: int | None = None):
-    return {"列表": S.list_deliveries(端ID)}
+def deliveries(端ID: int | None = None, 检索: str | None = None):
+    return {"列表": S.list_deliveries(端ID, 检索)}
 
 
 @router.post("/投递廊/冲")
@@ -133,6 +147,7 @@ def policy_set(body: PolicyIn):
         auto_fire=body.自动投递,
         void_on_reconnect=body.重连作废,
         freeze=body.冻结,
+        reattach_mode=body.二次附着口径 or body.reattach_mode,
     )
 
 
@@ -157,8 +172,15 @@ def events(端ID: int | None = None):
 
 
 @router.get("/互证屏")
-def verify_get(端ID: int = 1):
+def verify_get(端ID: int = 1, 会话ID: int | None = None):
+    if 会话ID is not None:
+        return S.get_verify_reattach(端ID, 会话ID)
     return S.get_verify(端ID)
+
+
+@router.get("/互证屏/二次附着")
+def verify_reattach(端ID: int = 1, 会话ID: int = 3):
+    return S.get_verify_reattach(端ID, 会话ID)
 
 
 @router.post("/互证屏")

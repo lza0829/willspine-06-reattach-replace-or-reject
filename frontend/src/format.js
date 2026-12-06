@@ -13,6 +13,10 @@ export function formatResult(data) {
   if (data.结果 != null) lines.push(`结果：${data.结果}`);
   if (data.说明 != null) lines.push(`说明：${data.说明}`);
   if (data.原因 != null) lines.push(`原因：${data.原因}`);
+  if (data.口径 != null) lines.push(`二次附着口径：${data.口径}`);
+  if (data.二次附着 != null) lines.push(`二次附着：${data.二次附着 ? "是" : "否"}`);
+  if (data.提交主题 != null) lines.push(`提交主题：${data.提交主题}`);
+  if (data.当前主题 != null) lines.push(`当前主题：${data.当前主题}`);
 
   if (data.旧会话 != null) lines.push(`旧会话：${data.旧会话}`);
   if (data.新会话 && typeof data.新会话 === "object") {
@@ -51,10 +55,17 @@ export function formatResult(data) {
     skip.add("收条");
   }
 
+  if (data.旧遗言 && typeof data.旧遗言 === "object") {
+    const w = data.旧遗言;
+    lines.push(`旧遗言：${w.id} · ${w.topic} · ${w.state}`);
+    skip.add("旧遗言");
+  }
+
   if (data.id != null && data.client_id != null) {
     lines.push(`会话 ${data.id} · ${data.client_id} · ${data.state}`);
   } else if (data.id != null && data.topic != null && data.payload != null) {
     lines.push(`遗言 ${data.id} · ${data.topic} · ${data.state}`);
+    skip.add("topic");
   } else if (data.id != null && data.target != null) {
     lines.push(`半投 ${data.id} · ${data.target} · ${data.state}`);
   } else if (data.id != null && data.projection != null) {
